@@ -34,7 +34,7 @@
     .back { color: var(--muted); text-decoration: none; font-size: 13px; border: 1px solid var(--line); border-radius: 999px; padding: 9px 13px; background: #fff; }
     .back:hover { color: var(--purple); border-color: var(--purple); }
     .panel { background: rgba(255,255,255,.88); border: 1px solid rgba(238,232,228,.95); border-radius: 25px; padding: 18px; box-shadow: var(--shadow); }
-    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
     .stat { background: #fffaf8; border: 1px solid #f3ece8; border-radius: 15px; padding: 11px 14px; }
     .stat span { display: block; color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
     .stat strong { display: block; margin-top: 3px; font-size: 23px; font-variant-numeric: tabular-nums; }
@@ -51,6 +51,10 @@
     .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 14px 2px 0; }
     .hint { color: var(--muted); font-size: 12px; line-height: 1.5; }
     .secondary { background: #f5f1fb; color: var(--purple); border-radius: 999px; padding: 9px 14px; font-size: 12px; font-weight: 750; }
+    .settings { display:flex; align-items:center; gap:8px; }
+    .mode-select { border:1px solid var(--line); border-radius:999px; background:#fff; color:var(--ink); padding:9px 12px; font:inherit; font-size:12px; }
+    .secondary[aria-pressed="true"] { background:#e9f4ed; color:#39745d; }
+    @media (max-width:420px) { .toolbar { align-items:flex-start; } .settings { flex-wrap:wrap; justify-content:flex-end; } .hint { max-width:145px; } }
     .mobile-controls { display: none; width: 164px; margin: 18px auto 2px; grid-template-columns: repeat(3, 1fr); gap: 7px; }
     .mobile-controls button { height: 43px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--purple); font-size: 19px; }
     .mobile-controls button:active { background: #f1edfa; }
@@ -77,6 +81,7 @@
       <div class="stats">
         <div class="stat"><span>Score</span><strong id="score">0</strong></div>
         <div class="stat"><span>Best</span><strong id="best">0</strong></div>
+        <div class="stat"><span>Level</span><strong id="level">1</strong></div>
       </div>
       <div class="board-wrap">
         <canvas id="board" width="400" height="400" aria-label="Snake game board"></canvas>
@@ -89,8 +94,8 @@
         </div>
       </div>
       <div class="toolbar">
-        <div class="hint">Move with <strong>← ↑ → ↓</strong> or <strong>W A S D</strong>. Space to pause.</div>
-        <button class="secondary" id="pause" type="button">Pause</button>
+        <div class="hint">Use <strong>← ↑ → ↓</strong> or <strong>W A S D</strong>. Space to pause. Eat to level up.</div>
+        <div class="settings"><select class="mode-select" id="mode" aria-label="Game mode"><option value="classic">Classic</option><option value="zen">Zen mode</option></select><button class="secondary" id="sound" type="button" aria-pressed="false">Sound: off</button><button class="secondary" id="pause" type="button">Pause</button></div>
       </div>
       <div class="mobile-controls" aria-label="Touch controls">
         <button class="up" data-dir="up" aria-label="Up">↑</button>
@@ -107,6 +112,9 @@
       const ctx = canvas.getContext('2d');
       const scoreEl = document.getElementById('score');
       const bestEl = document.getElementById('best');
+      const levelEl = document.getElementById('level');
+      const modeEl = document.getElementById('mode');
+      const soundButton = document.getElementById('sound');
       const overlay = document.getElementById('overlay');
       const title = document.getElementById('overlay-title');
       const copy = document.getElementById('overlay-copy');
@@ -114,7 +122,8 @@
       const pauseButton = document.getElementById('pause');
       const cells = 20, cell = canvas.width / cells;
       let snake, food, direction, queued, score, best = Number(localStorage.getItem('snake-best') || 0);
-      let timer = null, running = false, paused = false;
+      let timer = null, running = false, paused = false, soundOn = false;
+      let audioContext = null;
       bestEl.textContent = best;
 
       function placeFood() {
@@ -158,7 +167,7 @@
       function reset() {
         snake = [{x: 9, y: 10}, {x: 8, y: 10}, {x: 7, y: 10}];
         direction = {x: 1, y: 0}; queued = direction; score = 0;
-        scoreEl.textContent = score; placeFood(); draw();
+        scoreEl.textContent = score; levelEl.textContent = '1'; placeFood(); draw();
       }
       function showOverlay(heading, message, buttonText) {
         title.textContent = heading; copy.textContent = message;
@@ -167,11 +176,11 @@
       function start() {
         clearInterval(timer); reset(); running = true; paused = false;
         overlay.hidden = true; pauseButton.textContent = 'Pause';
-        timer = setInterval(tick, 115);
+        scheduleTick();
       }
       function end() {
         clearInterval(timer); running = false;
-        if (score > best) { best = score; localStorage.setItem('snake-best', best); bestEl.textContent = best; }
+        if (score > best) { best = score; safeSaveBest(); bestEl.textContent = best; }
         showOverlay('Nice try!', 'You scored ' + score + '. Fancy another round?', 'Play again');
       }
       function tick() {
@@ -179,19 +188,40 @@
         const head = {x: snake[0].x + direction.x, y: snake[0].y + direction.y};
         const eating = head.x === food.x && head.y === food.y;
         const body = eating ? snake : snake.slice(0, -1);
-        if (head.x < 0 || head.y < 0 || head.x >= cells || head.y >= cells ||
+        if (modeEl.value === 'zen') {
+          head.x = (head.x + cells) % cells; head.y = (head.y + cells) % cells;
+        }
+        if ((modeEl.value !== 'zen' && (head.x < 0 || head.y < 0 || head.x >= cells || head.y >= cells)) ||
             body.some(part => part.x === head.x && part.y === head.y)) { end(); return; }
         snake.unshift(head);
         if (eating) {
-          score += 10; scoreEl.textContent = score; placeFood();
-          if (score > best) { best = score; bestEl.textContent = best; }
+          score += 10; scoreEl.textContent = score; levelEl.textContent = String(1 + Math.floor(score / 50)); placeFood();
+          if (score > best) { best = score; bestEl.textContent = best; safeSaveBest(); }
+          playTone();
+          if (running && !paused) scheduleTick();
         } else snake.pop();
         draw();
+      }
+      function scheduleTick() {
+        clearInterval(timer);
+        const speed = Math.max(58, 115 - Math.floor(score / 50) * 8);
+        timer = setInterval(tick, speed);
+      }
+      function safeSaveBest() { try { localStorage.setItem('snake-best', String(best)); } catch (_) {} }
+      function playTone() {
+        if (!soundOn) return;
+        try {
+          audioContext ||= new (window.AudioContext || window.webkitAudioContext)();
+          const oscillator = audioContext.createOscillator(), gain = audioContext.createGain();
+          oscillator.frequency.value = 520 + Math.min(score, 300) * 2; gain.gain.value = 0.045;
+          oscillator.connect(gain); gain.connect(audioContext.destination); oscillator.start();
+          oscillator.stop(audioContext.currentTime + 0.075);
+        } catch (_) {}
       }
       function setDirection(name) {
         const dirs = {up:{x:0,y:-1}, down:{x:0,y:1}, left:{x:-1,y:0}, right:{x:1,y:0}};
         const next = dirs[name];
-        if (!next || (next.x === -direction.x && next.y === -direction.y)) return;
+        if (!next || (next.x === -queued.x && next.y === -queued.y)) return;
         queued = next;
       }
       function togglePause() {
@@ -207,6 +237,15 @@
       }
       startButton.addEventListener('click', () => paused ? togglePause() : start());
       pauseButton.addEventListener('click', togglePause);
+      soundButton.addEventListener('click', () => {
+        soundOn = !soundOn; soundButton.textContent = soundOn ? 'Sound: on' : 'Sound: off';
+        soundButton.setAttribute('aria-pressed', String(soundOn));
+        if (soundOn) playTone();
+      });
+      modeEl.addEventListener('change', () => { if (running) start(); });
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && running && !paused) togglePause();
+      });
       document.addEventListener('keydown', event => {
         const keys = {ArrowUp:'up', w:'up', W:'up', ArrowDown:'down', s:'down', S:'down',
           ArrowLeft:'left', a:'left', A:'left', ArrowRight:'right', d:'right', D:'right'};
