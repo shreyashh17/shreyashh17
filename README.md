@@ -1,5 +1,5 @@
 <div align="center">
-<img src="assets/profile-banner.svg" width="100%" alt="SHREYASH — AI Engineer" />
+<img src="assets/profile-banner.jpg" width="100%" alt="SHREYASH — AI Engineer" />
 <br/>
 <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=700&size=17&duration=2600&pause=700&color=22D3EE&center=true&vCenter=true&width=720&lines=AI%2FML+DEVELOPER;GENAI+%2B+RAG+%2B+AGENTIC+SYSTEMS;TURNING+COFFEE+INTO+INTELLIGENT+THINGS;BUILD.+BREAK.+ITERATE." alt="Typing SVG" />
 <br/>
