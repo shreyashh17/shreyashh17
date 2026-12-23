@@ -120,6 +120,10 @@ PYTHON · NLP · SENTIMENT ANALYSIS
 
 <div align="center">
 
+<a href="https://shreyashh17.github.io/shreyashh17/snake/">
+  <img src="https://img.shields.io/badge/PLAY_SNAKE-6C63FF?style=for-the-badge&logo=googleplay&logoColor=white" alt="Play Snake" />
+</a>
+
 **🐍 SNAKE MODE**
 
 <picture>
