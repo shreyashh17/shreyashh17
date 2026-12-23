@@ -1,4 +1,4 @@
-name: Generate Contribution Games
+name: Build contribution arcade
 
 on:
   schedule:
@@ -15,8 +15,9 @@ jobs:
   generate:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+
     steps:
-      - name: Generate Snake contribution animation
+      - name: Generate contribution Snake
         uses: Platane/snk@v3
         with:
           github_user_name: shreyashh17
@@ -24,13 +25,14 @@ jobs:
             dist/github-contribution-grid-snake.svg
             dist/github-contribution-grid-snake-dark.svg?palette=github-dark
 
-      - name: Generate Pac-Man contribution graph
+      - name: Generate Pac-Man contribution game
         uses: abozanona/pacman-contribution-graph@main
         with:
           github_user_name: shreyashh17
           games: "pacman"
+          hide_month_labels: "false"
 
-      - name: Publish generated SVGs to output branch
+      - name: Publish game SVGs to output branch
         uses: crazy-max/ghaction-github-pages@v3.1.0
         with:
           target_branch: output
