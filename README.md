@@ -16,7 +16,7 @@
 
 ---
 
-## hey, I'm Shreyash 👋
+## Hey, I'm Shreyash 👋
 
 I'm an Artificial Intelligence engineering student who enjoys building practical products at the intersection of **AI, software, and human experience**.
 
@@ -28,7 +28,7 @@ I'm an Artificial Intelligence engineering student who enjoys building practical
 
 ---
 
-## things I've built
+## Things I've built
 
 <table>
 <tr>
@@ -79,7 +79,7 @@ PYTHON · NLP · SENTIMENT ANALYSIS
 
 ---
 
-## my current toolkit
+## My current toolkit
 
 <div align="center">
 
@@ -99,7 +99,7 @@ PYTHON · NLP · SENTIMENT ANALYSIS
 
 ---
 
-## github, but make it visual
+## GitHub, but make it visual
 
 <div align="center">
 
@@ -114,40 +114,8 @@ PYTHON · NLP · SENTIMENT ANALYSIS
 
 ---
 
-## the contribution arcade 🕹️
 
-*My commits, but make them playable.*
-
-<div align="center">
-
-<a href="https://raw.githack.com/shreyashh17/shreyashh17/main/snake/index.html">
-  <img src="https://img.shields.io/badge/PLAY_SNAKE-6C63FF?style=for-the-badge&logo=googleplay&logoColor=white" alt="Play Snake" />
-</a>
-<a href="https://shreyashh17.github.io/shreyashh17/snake/">
-  <img src="https://img.shields.io/badge/GITHUB_PAGES-FFFFFF?style=for-the-badge&logo=github&logoColor=181717" alt="GitHub Pages" />
-</a>
-
-**🐍 SNAKE MODE**
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/shreyashh17/shreyashh17/output/github-contribution-grid-snake-dark.svg" />
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/shreyashh17/shreyashh17/output/github-contribution-grid-snake.svg" />
-  <img src="https://raw.githubusercontent.com/shreyashh17/shreyashh17/output/github-contribution-grid-snake.svg" width="100%" alt="GitHub contribution snake animation" />
-</picture>
-
-**👾 PAC-MAN MODE**
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/shreyashh17/shreyashh17/output/pacman-contribution-graph-dark.svg" />
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/shreyashh17/shreyashh17/output/pacman-contribution-graph.svg" />
-  <img src="https://raw.githubusercontent.com/shreyashh17/shreyashh17/output/pacman-contribution-graph.svg" width="100%" alt="Pac-Man contribution graph animation" />
-</picture>
-
-</div>
-
----
-
-## currently in the lab 🔬
+## Currently in the lab 🔬
 
 - Learning **LangGraph** and multi-agent orchestration
 - Exploring **RAG** patterns and retrieval quality
@@ -158,7 +126,7 @@ PYTHON · NLP · SENTIMENT ANALYSIS
 
 <div align="center">
 
-### got an interesting problem? let's build.
+### Got an interesting problem? Let's build.
 
 <a href="https://www.linkedin.com/in/shreyashborikar17/"><img src="https://img.shields.io/badge/LET'S_CONNECT-6C63FF?style=for-the-badge&logo=linkedin&logoColor=white" /></a>
 <a href="mailto:shreyashborikar2005@gmail.com"><img src="https://img.shields.io/badge/SEND_A_MAIL-E88D9A?style=for-the-badge&logo=gmail&logoColor=white" /></a>
