@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/profile-banner.jpg" width="100%" alt="Shreyash Borikar — AI/ML Developer" />
+<img src="assets/Shreyash%20Borikar_%20Building%20Intelligent%20Solutions.png" width="100%" alt="Shreyash Borikar — AI/ML Developer" />
 
 <br/>
 
